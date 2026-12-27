@@ -1,4 +1,5 @@
 'use strict';
+try{importScripts('push-sw.js');}catch(e){}   // v17.8.21 푸시 알림 받기 (Firebase 없이 · 가벼움)
 // v17.6.4: only the public, query-free wrapper shell. No GAS, config, session or customer cache.
 const ROOT=new URL(self.registration.scope), SHELL=new URL('index.html',ROOT).href;
 const PREFIX='key114-shell:'+ROOT.pathname+':', NAME=PREFIX+'1764';
