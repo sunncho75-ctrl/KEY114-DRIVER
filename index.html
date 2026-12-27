@@ -349,6 +349,11 @@ if(window.top!==window.self||location.origin!==origin||!selected.ok||selected.tr
      console.info('[KEY114 performance]',result);
      try{sessionStorage.setItem('k114:perf:last',JSON.stringify(result));}catch(_){}
    }
+   /* v17.8.21 푸시 알림: 기사 화면이 다 뜬 뒤에 push.js를 불러옴 (첫 화면 속도와 무관) · 그 전에 온 신호는 잠깐 모아 둠 */
+   let pushQ=[],pushJs=0;
+   function pushLoad(){if(pushJs||!selected.netDriver||!location.pathname.startsWith('/KEY114-DRIVER/'))return;pushJs=1;
+     setTimeout(()=>{const s=document.createElement('script');s.src='/KEY114-DRIVER/push.js?v=17821';s.async=true;s.onload=()=>{const L=pushQ;pushQ=[];L.forEach(x=>pushTo(...x))};document.head.appendChild(s)},300)}
+   function pushTo(m,src,org){if(!location.pathname.startsWith('/KEY114-DRIVER/'))return;if(window.K114DrvPush){window.K114DrvPush.msg(m,src,org);return}if(pushQ.length<6)pushQ.push([m,src,org]);if(ready)pushLoad()}
    window.addEventListener('message',e=>{
      if(!fromApp(e))return;
      const m=e.data;
@@ -359,9 +364,10 @@ if(window.top!==window.self||location.origin!==origin||!selected.ok||selected.tr
      if(m==='k114ready'){
        if((selected.netAdmin||selected.netDriver||selected.netPublic)&&(!peer||peer!==e.source||peerOrigin!==e.origin))return;
        if(peer&&(peer!==e.source||peerOrigin!==e.origin))return;
-       peer=e.source;peerOrigin=e.origin;if(!ready){ready=true;stopSplash();reportPerf();showSpeed();}return;
+       peer=e.source;peerOrigin=e.origin;if(!ready){ready=true;stopSplash();reportPerf();showSpeed();pushLoad();}return;
      }
      if(!peer||e.source!==peer||e.origin!==peerOrigin||!m||typeof m!=='object')return;
+     if(selected.netDriver&&(m.k114pushCtx||m.k114pushAsk===1||m.k114pushOffAsk===1)){pushTo(m,e.source,e.origin);return}   // v17.8.21 알림 신호 (확인된 기사 화면에서 온 것만)
      if(selected.netDriver&&typeof m.k114sess==='string')fastSave(m.k114sess);   // v17.7.2
      if(typeof m.k114sessForget==='string')fastForget(m.k114sessForget);   // v17.7.2
      if(m.k114Fbad===1&&fMode){fBack('자료 통로 오류');return}   // v17.8.5
